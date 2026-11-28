@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signup &amp; Login</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 20px; }
+    input, button { padding: 9px; margin: 5px 0; }
+    input { display: block; width: 100%; box-sizing: border-box; }
+    fieldset { margin: 18px 0; padding: 14px; background: #f7f7f7; border: 1px solid #ddd; }
+    legend { font-weight: bold; padding: 0 6px; }
+    button { cursor: pointer; }
+    #message { color: #a00; min-height: 1.2em; }
+    #message.ok { color: #080; }
+    #profile { padding: 14px; background: #e8f5e9; border: 1px solid #bfe3c2; display: none; }
+    code { background: #eee; padding: 2px 4px; }
+  </style>
+</head>
+<body>
+  <h1>Signup &amp; Login</h1>
+
+  <p id="message" role="status"></p>
+
+  <div id="auth-forms">
+    <fieldset>
+      <legend>Register (create account)</legend>
+      <form id="register-form">
+        <input id="reg-username" placeholder="Username (min 3 characters)" autocomplete="username" required>
+        <input id="reg-password" type="password" placeholder="Password (min 6 characters)" autocomplete="new-password" required>
+        <button type="submit">Register</button>
+      </form>
+    </fieldset>
+
+    <fieldset>
+      <legend>Login (get a token)</legend>
+      <form id="login-form">
+        <input id="log-username" placeholder="Username" autocomplete="username" required>
+        <input id="log-password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+      </form>
+    </fieldset>
+  </div>
+
+  <div id="profile">
+    <h2>You are logged in</h2>
+    <p id="profile-info"></p>
+    <button id="logout-btn">Log out</button>
+  </div>
+
+  <script>
+    // This app runs on port 8001 (not uvicorn's default 8000) so it can run
+    // at the same time as the student-crud backend. If you change the port in
+    // the run command, change this line too.
+    const API = "http://127.0.0.1:8001";
+
+    const message = document.getElementById("message");
+    const authForms = document.getElementById("auth-forms");
+    const profile = document.getElementById("profile");
+    const profileInfo = document.getElementById("profile-info");
+
+    // The token is the proof of "I am this user" for protected requests.
+    // localStorage keeps it across page refreshes.
+    const TOKEN_KEY = "signup_login_token";
+
+    function showMessage(text, ok = false) {
+      message.textContent = text;
+      message.className = ok ? "ok" : "";
+    }
+
+    // Protected requests carry the header: Authorization: Bearer <token>
+    function authHeaders() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      return token ? { "Authorization": "Bearer " + token } : {};
+    }
+
+    function showProfile(user) {
+      profileInfo.replaceChildren();
+
+      const line = document.createElement("p");
+      line.textContent = `Username: ${user.username} | id: ${user.id} | created: ${user.created_at}`;
+
+      const tip = document.createElement("p");
+      tip.innerHTML = `Every protected request sends the header <code>Authorization: Bearer &lt;token&gt;</code>.`;
+
+      profileInfo.append(line, tip);
+      authForms.style.display = "none";
+      profile.style.display = "block";
+    }
+
+    function showAuthForms() {
+      localStorage.removeItem(TOKEN_KEY);
+      authForms.style.display = "block";
+      profile.style.display = "none";
+    }
+
+    // REGISTER: POST /register
+    document.getElementById("register-form").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const response = await fetch(`${API}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("reg-username").value,
+          password: document.getElementById("reg-password").value
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        showMessage(data.detail || "Registration failed.");
+        return;
+      }
+
+      event.target.reset();
+      showMessage(data.message, true);
+    });
+
+    // LOGIN: POST /login -> the answer contains the token
+    document.getElementById("login-form").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const response = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("log-username").value,
+          password: document.getElementById("log-password").value
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        showMessage(data.detail || "Login failed.");
+        return;
+      }
+
+      localStorage.setItem(TOKEN_KEY, data.token);
+      event.target.reset();
+      showMessage("Login successful!", true);
+      await loadProfile();
+    });
+
+    // PROTECTED: GET /me with the stored token
+    async function loadProfile() {
+      const response = await fetch(`${API}/me`, { headers: authHeaders() });
+
+      if (!response.ok) {
+        // Token invalid or expired (e.g. the backend restarted) -> back to forms.
+        showAuthForms();
+        showMessage("Session expired. Please log in again.");
+        return;
+      }
+
+      const user = await response.json();
+      showProfile(user);
+    }
+
+    // LOGOUT: POST /logout invalidates the token on the server
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await fetch(`${API}/logout`, { method: "POST", headers: authHeaders() });
+      showAuthForms();
+      showMessage("Logged out.", true);
+    });
+
+    // On page load: if we have a token from before, check it is still valid.
+    if (localStorage.getItem(TOKEN_KEY)) {
+      loadProfile();
+    }
+  </script>
+</body>
+</html>
