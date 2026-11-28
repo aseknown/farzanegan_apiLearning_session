@@ -17,8 +17,34 @@ signup-login/
 
 این پروژه باید روی پورت 8001 اجرا شود تا هم‌زمان با پروژهٔ CRUD روی پورت 8000 کار کند:
 
+### ساخت و فعال‌کردن محیط مجازی
+
+اگر برای این مخزن قبلاً محیط `.venv` ساخته‌اید، نیازی به ساخت مجدد نیست. هر ترمینال جدیدی را از پوشهٔ اصلی مخزن فعال کنید:
+
 ```powershell
-cd backend
+.\.venv\Scripts\Activate.ps1
+```
+
+ابتدای خط ترمینال باید `(.venv)` را نشان دهد.
+
+اگر هنوز `.venv` ندارید، ابتدا آن را بسازید:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+اگر PowerShell فایل فعال‌سازی را مسدود کرد، فقط برای همین ترمینال این کار را انجام دهید:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+### ورود به پوشهٔ پروژه و نصب بسته‌ها
+
+```powershell
+Set-Location .\signup-login\backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8001
 ```
@@ -36,7 +62,7 @@ python -m uvicorn main:app --reload --port 8001
 یا سرور محلی را اجرا کنید:
 
 ```powershell
-cd frontend
+Set-Location .\signup-login\frontend
 python -m http.server 5501
 ```
 

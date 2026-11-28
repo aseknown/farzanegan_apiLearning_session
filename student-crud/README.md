@@ -19,10 +19,36 @@ student-crud/
 
 ## ۱. اجرای بک‌اند
 
-در PowerShell به پوشهٔ بک‌اند بروید و بسته‌ها را نصب کنید:
+ابتدا پوشهٔ اصلی `farzanegan_apiLearning_session` را در VS Code باز کنید و ترمینال جدیدی بسازید.
+
+### ساخت و فعال‌کردن محیط مجازی
+
+این پروژه فقط یک بار نیاز به ساخت محیط مجازی دارد. از پوشهٔ اصلی مخزن اجرا کنید:
 
 ```powershell
-cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+نام `(.venv)` باید ابتدای خط ترمینال دیده شود. هر ترمینال جدیدی باید دوباره فعال شود:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+اگر خطای `running scripts is disabled on this system` دریافت کردید:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+### ورود به پوشه و نصب وابستگی‌ها
+
+اکنون به پوشهٔ بک‌اند بروید و بسته‌ها را نصب کنید:
+
+```powershell
+Set-Location .\student-crud\backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8000
 ```
@@ -42,7 +68,7 @@ python -m uvicorn main:app --reload --port 8000
 یا یک سرور محلی اجرا کنید:
 
 ```powershell
-cd frontend
+Set-Location .\student-crud\frontend
 python -m http.server 5500
 ```
 

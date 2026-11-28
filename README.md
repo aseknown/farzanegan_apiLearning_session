@@ -25,24 +25,94 @@ py --version
 
 ## راه‌اندازی ریشهٔ پروژه
 
-برای جدا کردن بسته‌های نصب‌شده از پروژه‌های دیگر، ابتدا محیط مجازی بسازید:
+### محیط مجازی چیست؟
+
+محیط مجازی یک پوشهٔ جداگانه درون پروژه است که کتابخانه‌های Python را برای این پروژه نگهداری می‌کند. با این روش نسخهٔ FastAPI و بسته‌های نصب‌شده روی کامپیوترهای دیگر یا پروژه‌های دیگر تأثیر نمی‌گذارند.
+
+در این پروژه محیط مجازی با نام `.venv` ساخته می‌شود. این پوشه معمولاً نباید به Git ارسال شود و داخل `.gitignore` قرار گرفته است.
+
+### ساخت محیط مجازی
+
+ابتدا VS Code را در پوشهٔ اصلی مخزن باز کنید. سپس `Terminal > New Terminal` را انتخاب کنید و مطمئن شوید خط فرمان در پوشهٔ اصلی پروژه قرار دارد.
+
+دستور زیر را فقط یک بار برای ساخت محیط مجازی اجرا کنید:
 
 ```powershell
-# ابتدا VS Code را در پوشهٔ مخزن باز کنید، سپس ترمینال را در همان مسیر اصلی باز کنید.
-# در ترمینال فعلی کافی است از دستورات نسبی زیر استفاده کنید.
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 ```
 
-اگر PowerShell اجرای اسکریپت را نپذیرفت، فقط یک بار PowerShell را با این دستور تنظیم کنید:
+ساخت موفق یک پوشهٔ `.venv` ایجاد می‌کند. سپس محیط را فعال کنید:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+اگر موفق بود، ابتدای خط ترمینال نام `(.venv)` را نشان می‌دهد؛ مثلاً:
+
+```text
+(.venv) PS C:\path\to\project>
+```
+
+اگر فعال‌سازی ناموفق شد و پیغام زیر را دیدید:
+
+```text
+running scripts is disabled on this system
+```
+
+فقط برای همین پنجرهٔ ترمینال اجرای اسکریپت را مجاز کنید:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-هر ترمینال جدیدی که باز می‌کنید باید محیط مجازی را دوباره فعال کند.
+این دستور فایل‌های کامپیوتر را تغییر نمی‌دهد و تنظیمات فقط تا بستن همان پنجرهٔ ترمینال باقی می‌ماند.
+
+### به‌روزرسانی pip و نصب بسته‌ها
+
+پس از فعال شدن `.venv`، ابتدا `pip` را به‌روزرسانی کنید:
+
+```powershell
+python -m pip install --upgrade pip
+```
+
+در هر پروژه بسته‌های خود را با فایل `requirements.txt` نصب کنید:
+
+```powershell
+python -m pip install -r .\student-crud\backend\requirements.txt
+python -m pip install -r .\signup-login\backend\requirements.txt
+```
+
+می‌توانید بسته‌ها را در خود پوشهٔ هر پروژه نیز نصب کنید:
+
+```powershell
+Set-Location .\student-crud\backend
+python -m pip install -r requirements.txt
+Set-Location ..\..
+```
+
+برای بررسی اینکه محیط مجازی فعال است و کتابخانه‌ها داخل آن نصب شده‌اند:
+
+```powershell
+python -c "import sys; print(sys.executable)"
+python -m pip show fastapi uvicorn
+```
+
+آدرس چاپ‌شده باید شامل `.venv` باشد.
+
+### فعال‌سازی مجدد و خروج
+
+هر بار یک پنجرهٔ ترمینال جدید می‌بازید، از پوشهٔ اصلی مخزن این دستور را اجرا کنید:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+بعد از پایان کار، برای خروج از محیط مجازی بنویسید:
+
+```powershell
+deactivate
+```
 
 ---
 
