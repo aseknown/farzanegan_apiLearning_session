@@ -18,7 +18,7 @@ signup-login/
 این پروژه باید روی پورت 8001 اجرا شود تا هم‌زمان با پروژهٔ CRUD روی پورت 8000 کار کند:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\signup-login\backend
+cd backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8001
 ```
@@ -36,7 +36,7 @@ python -m uvicorn main:app --reload --port 8001
 یا سرور محلی را اجرا کنید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\signup-login\frontend
+cd frontend
 python -m http.server 5501
 ```
 

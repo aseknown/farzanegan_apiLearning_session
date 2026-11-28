@@ -22,7 +22,7 @@ student-crud/
 در PowerShell به پوشهٔ بک‌اند بروید و بسته‌ها را نصب کنید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\student-crud\backend
+cd backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8000
 ```
@@ -42,7 +42,7 @@ python -m uvicorn main:app --reload --port 8000
 یا یک سرور محلی اجرا کنید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\student-crud\frontend
+cd frontend
 python -m http.server 5500
 ```
 

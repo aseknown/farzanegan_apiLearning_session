@@ -28,7 +28,8 @@ py --version
 برای جدا کردن بسته‌های نصب‌شده از پروژه‌های دیگر، ابتدا محیط مجازی بسازید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session
+# ابتدا VS Code را در پوشهٔ مخزن باز کنید، سپس ترمینال را در همان مسیر اصلی باز کنید.
+# در ترمینال فعلی کافی است از دستورات نسبی زیر استفاده کنید.
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -54,7 +55,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ترمینال اول را باز کنید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\student-crud\backend
+Set-Location .\student-crud\backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8000
 ```
@@ -84,7 +85,7 @@ student-crud\frontend\index.html
 ترمینال دوم را باز کنید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\student-crud\frontend
+Set-Location .\student-crud\frontend
 python -m http.server 5500
 ```
 
@@ -116,7 +117,7 @@ http://127.0.0.1:5500
 ترمینال جدیدی باز کنید. برای اجرا هم‌زمان با پروژهٔ اول، روی پورت دیگری اجرا می‌شود:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\signup-login\backend
+Set-Location .\signup-login\backend
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8001
 ```
@@ -138,7 +139,7 @@ signup-login\frontend\index.html
 می‌توانید آن را با روش Live Server یا سرور سادهٔ زیر نیز اجرا کنید:
 
 ```powershell
-cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\signup-login\frontend
+Set-Location .\signup-login\frontend
 python -m http.server 5501
 ```
 
