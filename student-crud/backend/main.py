@@ -1,15 +1,13 @@
+# وارد کردن ابزارهای لازم برای ساخت API و بررسی داده‌ها
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 
+# ساخت نمونهٔ اصلی برنامهٔ FastAPI
 app = FastAPI(title="Student CRUD API")
 
-# The backend only serves JSON. The frontend is a separate file that you open
-# directly in Chrome, so its "origin" is either:
-#   - "null"        (page opened from disk via file://)
-#   - a Live Server page (http://127.0.0.1:5500)
-# The "*" wildcard allows ALL origins, which every browser accepts as long as
-# no cookies/credentials are involved (allow_credentials must stay False).
+# تنظیم CORS اجازه می‌دهد صفحهٔ HTML از یک آدرس دیگر با این API ارتباط بگیرد.
+# مقدار ستاره یعنی همهٔ آدرس‌ها مجاز هستند؛ این تنظیم فقط برای تمرین آموزشی است.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -18,14 +16,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory "database" (a plain Python list). On purpose: simplest possible
-# CRUD. Every restart empties it. See ../signup-login for SQLite persistence.
+# این لیست نقش پایگاه‌دادهٔ موقت را دارد و با هر راه‌اندازی مجدد پاک می‌شود.
 students = []
+# شمارندهٔ شناسهٔ دانش‌آموزان؛ قبل از افزودن دانش‌آموز، مقدار آن را افزایش می‌دهیم.
 next_id = 1
 
 
 class Student(BaseModel):
-    """Pydantic model: validates the JSON body of POST/PUT automatically."""
+    """مدل Pydantic داده‌های ارسال‌شده در درخواست POST یا PUT را بررسی می‌کند."""
     name: str
     age: int
     email: str
@@ -33,12 +31,13 @@ class Student(BaseModel):
 
 @app.get("/")
 def root():
+    """آدرس اصلی برای بررسی سالم بودن سرور."""
     return {"message": "Student CRUD API is running. Open /docs to try the endpoints."}
 
 
 @app.post("/students")
 def create_student(student: Student):
-    """CREATE - HTTP POST"""
+    """ایجاد دانش‌آموز جدید با HTTP POST."""
     global next_id
     new_student = {"id": next_id, **student.model_dump()}
     students.append(new_student)
@@ -48,13 +47,13 @@ def create_student(student: Student):
 
 @app.get("/students")
 def get_students():
-    """READ - HTTP GET"""
+    """خواندن تمام دانش‌آموزان با HTTP GET."""
     return students
 
 
 @app.put("/students/{student_id}")
 def update_student(student_id: int, student: Student):
-    """UPDATE - HTTP PUT"""
+    """به‌روزرسانی دانش‌آموزی که شناسهٔ آن به آدرس داده شده است."""
     for existing in students:
         if existing["id"] == student_id:
             existing.update(student.model_dump())
@@ -64,7 +63,7 @@ def update_student(student_id: int, student: Student):
 
 @app.delete("/students/{student_id}")
 def delete_student(student_id: int):
-    """DELETE - HTTP DELETE"""
+    """حذف دانش‌آموز با HTTP DELETE."""
     for existing in students:
         if existing["id"] == student_id:
             students.remove(existing)

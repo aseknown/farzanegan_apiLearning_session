@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Signup &amp; Login</title>
   <style>
+    /* استایل‌های زیر ظاهر فرم‌ها، نتیجهٔ ورود و کارت اطلاعات را تعیین می‌کنند. */
     body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 20px; }
     input, button { padding: 9px; margin: 5px 0; }
     input { display: block; width: 100%; box-sizing: border-box; }
@@ -49,9 +50,7 @@
   </div>
 
   <script>
-    // This app runs on port 8001 (not uvicorn's default 8000) so it can run
-    // at the same time as the student-crud backend. If you change the port in
-    // the run command, change this line too.
+    // این برنامه روی پورت 8001 اجرا می‌شود تا هم‌زمان با پروژهٔ CRUD کار کند.
     const API = "http://127.0.0.1:8001";
 
     const message = document.getElementById("message");
@@ -59,22 +58,23 @@
     const profile = document.getElementById("profile");
     const profileInfo = document.getElementById("profile-info");
 
-    // The token is the proof of "I am this user" for protected requests.
-    // localStorage keeps it across page refreshes.
+    // توکن اثبات ورود کاربر است و در localStorage نگهداری می‌شود.
     const TOKEN_KEY = "signup_login_token";
 
     function showMessage(text, ok = false) {
+      // پیام خطا یا موفقیت را در صفحه نمایش می‌دهد.
       message.textContent = text;
       message.className = ok ? "ok" : "";
     }
 
-    // Protected requests carry the header: Authorization: Bearer <token>
+    // برای درخواست‌های محافظت‌شده، توکن را در هدر Authorization می‌فرستیم.
     function authHeaders() {
       const token = localStorage.getItem(TOKEN_KEY);
       return token ? { "Authorization": "Bearer " + token } : {};
     }
 
     function showProfile(user) {
+      // کارت پروفایل را ساخته و فرم‌های ورود را مخفی می‌کند.
       profileInfo.replaceChildren();
 
       const line = document.createElement("p");
@@ -89,12 +89,13 @@
     }
 
     function showAuthForms() {
+      // هنگام خروج یا نامعتبر شدن نشست، توکن را پاک و فرم‌ها را نمایش می‌دهیم.
       localStorage.removeItem(TOKEN_KEY);
       authForms.style.display = "block";
       profile.style.display = "none";
     }
 
-    // REGISTER: POST /register
+    // ثبت‌نام: اطلاعات فرم را با POST به آدرس /register می‌فرستد.
     document.getElementById("register-form").addEventListener("submit", async event => {
       event.preventDefault();
 
@@ -117,7 +118,7 @@
       showMessage(data.message, true);
     });
 
-    // LOGIN: POST /login -> the answer contains the token
+    // ورود: پاسخ /login شامل توکن است.
     document.getElementById("login-form").addEventListener("submit", async event => {
       event.preventDefault();
 
@@ -137,17 +138,18 @@
       }
 
       localStorage.setItem(TOKEN_KEY, data.token);
+      // توکن را ذخیره می‌کنیم و سپس اطلاعات پروفایل را درخواست می‌کنیم.
       event.target.reset();
       showMessage("Login successful!", true);
       await loadProfile();
     });
 
-    // PROTECTED: GET /me with the stored token
+    // درخواست محافظت‌شده: دریافت اطلاعات کاربر با توکن ذخیره‌شده.
     async function loadProfile() {
       const response = await fetch(`${API}/me`, { headers: authHeaders() });
 
       if (!response.ok) {
-        // Token invalid or expired (e.g. the backend restarted) -> back to forms.
+        // توکن نامعتبر یا منقضی شده؛ کاربر را به صفحهٔ ورود برمی‌گردانیم.
         showAuthForms();
         showMessage("Session expired. Please log in again.");
         return;
@@ -157,14 +159,14 @@
       showProfile(user);
     }
 
-    // LOGOUT: POST /logout invalidates the token on the server
+    // خروج: درخواست POST توکن را در سرور از ردهٔ خارج می‌کند.
     document.getElementById("logout-btn").addEventListener("click", async () => {
       await fetch(`${API}/logout`, { method: "POST", headers: authHeaders() });
       showAuthForms();
       showMessage("Logged out.", true);
     });
 
-    // On page load: if we have a token from before, check it is still valid.
+    // هنگام بارگذاری صفحه، اگر توکن قبلی وجود دارد اعتبار آن بررسی می‌شود.
     if (localStorage.getItem(TOKEN_KEY)) {
       loadProfile();
     }

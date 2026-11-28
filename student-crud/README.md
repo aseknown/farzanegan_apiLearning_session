@@ -1,98 +1,79 @@
-# Student CRUD — FastAPI backend + vanilla JavaScript frontend
+# پروژهٔ مدیریت دانش‌آموزان
 
-Two separate parts that talk to each other over HTTP:
+این پروژه یک بک‌اند FastAPI و یک فرانت‌اند سادهٔ HTML/JavaScript است. عملیات CRUD را از طریق HTTP آموزش می‌دهد:
 
-```
+- CREATE: افزودن
+- READ: خواندن
+- UPDATE: ویرایش
+- DELETE: حذف
+
+```text
 student-crud/
 ├── backend/
-│   ├── main.py           # FastAPI app: only JSON endpoints, no HTML
-│   └── requirements.txt  # fastapi + uvicorn
+│   ├── main.py
+│   └── requirements.txt
 ├── frontend/
-│   └── index.html        # plain HTML/JS, calls the API with fetch()
+│   └── index.html
 └── README.md
 ```
 
-## 1. Run the backend (terminal)
+## ۱. اجرای بک‌اند
 
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload
+در PowerShell به پوشهٔ بک‌اند بروید و بسته‌ها را نصب کنید:
+
+```powershell
+cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\student-crud\backend
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
 ```
 
-The API is now on **http://127.0.0.1:8000** (uvicorn's default port).
+پس از اجرا، آدرس‌ها:
 
-FastAPI also gives you interactive API documentation for free:
+- http://127.0.0.1:8000
+- مستندات Swagger: http://127.0.0.1:8000/docs
+- مستندات ReDoc: http://127.0.0.1:8000/redoc
 
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
+برای توقف سرور از `Ctrl+C` استفاده کنید.
 
-## 2. Open the frontend (Chrome)
+## ۲. اجرای فرانت‌اند
 
-Just open the file directly — double-click `frontend/index.html` or drag it
-into a Chrome tab (`file:///…/student-crud/frontend/index.html`).
+فایل `frontend/index.html` را مستقیماً در مرورگر باز کنید.
 
-**Why there is no CORS error:** a page opened from `file://` sends the header
-`Origin: null`, and the backend answers `Access-Control-Allow-Origin: *`
-(see `allow_origins=["*"]` in `main.py`). Wildcards are accepted by browsers
-as long as the request carries no cookies (`allow_credentials=False`).
+یا یک سرور محلی اجرا کنید:
 
-Two alternatives that work with the same backend setting:
-
-- VS Code **Live Server** (http://127.0.0.1:5500) — right-click `index.html` → "Open with Live Server".
-- Any static server, e.g. `python -m http.server 5500` inside the `frontend/` folder.
-
-> If you ever run the backend on another port (`uvicorn main:app --reload --port 8081`),
-> update the `API` constant at the top of `frontend/index.html` to match.
-
-## 3. The API
-
-| Method | Path | Body | Does |
-|---|---|---|---|
-| POST | `/students` | `{"name": "Sara", "age": 20, "email": "sara@example.com"}` | CREATE |
-| GET | `/students` | – | READ (all) |
-| PUT | `/students/{id}` | same body as POST | UPDATE |
-| DELETE | `/students/{id}` | – | DELETE |
-
-### Try it without the frontend (curl)
-
-```bash
-# CREATE
-curl -X POST http://127.0.0.1:8000/students \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Sara", "age": 20, "email": "sara@example.com"}'
-
-# READ
-curl http://127.0.0.1:8000/students
-
-# UPDATE id 1
-curl -X PUT http://127.0.0.1:8000/students/1 \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Sara Updated", "age": 21, "email": "sara@example.com"}'
-
-# DELETE id 1
-curl -X DELETE http://127.0.0.1:8000/students/1
+```powershell
+cd C:\Users\samadi\Downloads\farzanegan_apiLearning_session\student-crud\frontend
+python -m http.server 5500
 ```
 
-## 4. How the pieces fit together
+سپس http://127.0.0.1:5500 را باز کنید.
 
-One CRUD operation = one HTTP verb, on both sides:
+> صفحهٔ فرانت‌اند با بک‌اند روی پورت 8000 ارتباط دارد. در صورت تغییر پورت، مقدار `API` در ابتدای اسکریپت `index.html` را تغییر دهید.
 
-| App action | HTTP verb | Backend function | Frontend call |
-|---|---|---|---|
-| Add student | POST | `create_student()` | `fetch(API, { method: "POST", ... })` |
-| List students | GET | `get_students()` | `fetch(API)` |
-| Edit (prompt → PUT) | PUT | `update_student()` | `fetch(API/id, { method: "PUT", ... })` |
-| Delete (confirm → DELETE) | DELETE | `delete_student()` | `fetch(API/id, { method: "DELETE" })` |
+## ۳. آدرس‌ها و داده‌ها
 
-Pydantic (`class Student(BaseModel)`) validates every POST/PUT body: a missing
-or wrongly-typed field automatically returns `422 Unprocessable Entity` —
-try sending a broken body in `/docs` and watch the response.
+| عملیات | روش HTTP | آدرس |
+|---|---|---|
+| افزودن | POST | `/students` |
+| خواندن همه | GET | `/students` |
+| ویرایش | PUT | `/students/{id}` |
+| حذف | DELETE | `/students/{id}` |
 
-## 5. Limits on purpose (and what to learn next)
+نمونهٔ بدنهٔ JSON برای افزودن یا ویرایش:
 
-- Data lives in a Python list → every restart wipes it. Next step: persist it
-  in a real database — exactly what the companion project does with SQLite.
-- No users: anyone can edit anything. Next step: `../signup-login` adds
-  accounts, hashed passwords and login tokens — afterwards you can protect
-  these endpoints so only logged-in users can call them.
+```json
+{
+  "name": "Sara",
+  "age": 20,
+  "email": "sara@example.com"
+}
+```
+
+داده‌ها در یک لیست Python هستند. توقف یا راه‌اندازی مجدد بک‌اند باعث پاک شدن اطلاعات می‌شود.
+
+## ۴. اتصال فرانت‌اند و بک‌اند
+
+- `fetch()` درخواست HTTP را از JavaScript می‌فرستد.
+- FastAPI درخواست را پردازش می‌کند.
+- کلاس `Student` با Pydantic نوع و وجود فیلدها را بررسی می‌کند.
+- پاسخ JSON در مرورگر دریافت و روی صفحه نمایش داده می‌شود.

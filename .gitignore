@@ -1,0 +1,40 @@
+# محيطهاي مجازي پایتون
+.venv/
+venv/
+env/
+
+# فایل‌های موقت و کش پایتون
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# پایگاه‌داده‌های محلی و فایل‌های موقت SQLite
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# تنظیمات محلی و محیط‌های توسعه
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# فایل‌های سیستمی ویندوز
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# گزارش‌ها و پوشه‌های خروجی محلی
+*.log
+coverage/
+htmlcov/
+dist/
+build/
+
